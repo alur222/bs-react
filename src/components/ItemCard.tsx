@@ -2,9 +2,15 @@ import type { Item } from '../types/Item';
 
 interface ItemCardProps {
   item: Item;
+  isFavorite: boolean;
+  onToggleFavorite: (id: number) => void;
 }
 
-export const ItemCard = ({ item }: ItemCardProps) => {
+export const ItemCard = ({ item, isFavorite, onToggleFavorite }: ItemCardProps) => {
+  const handleFavoriteClick = () => {
+    onToggleFavorite(item.id);
+  };
+
 
   return (
     <div className="bg-white rounded-xl p-5 shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200">
@@ -12,6 +18,15 @@ export const ItemCard = ({ item }: ItemCardProps) => {
         <h3 className="text-lg font-semibold text-gray-800 leading-tight flex-1 mr-2">
           {item.name}
         </h3>
+        <button 
+          className={`text-2xl transition-all duration-200 hover:scale-110 leading-none ${
+            isFavorite ? 'text-red-500' : 'text-gray-300'
+          }`}
+          onClick={handleFavoriteClick}
+          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        >
+          {isFavorite ? '❤️' : '🤍'}
+        </button>
       </div>
       
       <div className="flex justify-between items-center mb-4">
