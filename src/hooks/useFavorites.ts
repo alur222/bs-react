@@ -2,30 +2,37 @@ import { useState, useEffect } from 'react';
 
 const FAVORITES_KEY = 'item-favorites';
 
-export const useFavorites = () => {
-  const [favorites, setFavorites] = useState<Set<number>>(new Set());
+const loadFavoritesFromStorage = (): Set<number> => {
+  try {
+    console.log('Loading favorites from localStorage...');
+    const stored = localStorage.getItem(FAVORITES_KEY);
+    console.log('Stored value:', stored);
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(FAVORITES_KEY);
-      if (stored) {
-        // try {
-        //   const favoriteIds = JSON.parse(stored) as number[];
-        // } catch (err) {
-        //   console.error('Failed to parse favorites from localStorage:', err);
-        // }
-        const favoriteIds = JSON.parse(stored) as number[];
-        setFavorites(new Set(favoriteIds));
-      }
-    } catch (error) {
-      console.error('Failed to load favorites from localStorage:', error);
+    if (stored) {
+      const favoriteIds = JSON.parse(stored) as number[];
+      console.log('Parsed favorite IDs:', favoriteIds);
+      return new Set(favoriteIds);
     }
-  }, []);
+    console.log('No stored favorites found');
+    return new Set();
+  } catch (error) {
+    console.error('Failed to load favorites:', error);
+    return new Set();
+  }
+};
+
+export const useFavorites = () => {
+  const [favorites, setFavorites] = useState<Set<number>>(() => loadFavoritesFromStorage());
 
   useEffect(() => {
     try {
       const favoriteIds = Array.from(favorites);
+      console.log('Saving favorites to localStorage:', favoriteIds);
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteIds));
+      console.log('Favorites saved successfully');
+
+      const verification = localStorage.getItem(FAVORITES_KEY);
+      console.log('Verification - stored value:', verification);
     } catch (error) {
       console.error('Failed to save favorites to localStorage:', error);
     }
